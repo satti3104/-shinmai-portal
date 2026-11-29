@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>CommandHUB AURA Edition V1.9.2</title>
+<title>CommandHUB AURA Edition V1.9.3</title>
 
 <style>
 /* COMMAND HUD V5.5 — dark LCD, one responsive layout system. */
@@ -834,6 +834,14 @@ button.weather-name{font-size:clamp(16px,2.4vw,34px)}
 #home #place,#home .status-chip{display:none}
 }
 @media(orientation:portrait){#home .home-inner{font-size:15px;grid-template-rows:minmax(0,.65fr) minmax(0,1.4fr) minmax(0,1fr) auto}#home .aura-navigation .aura-nav{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"scope stations" "scope bus"}#home .aura-nav .aura-reticle{height:100%;width:100%;max-height:180px!important}}
+</style><style id="aura-weather-v193">
+#home .home-weather{gap:clamp(3px,1vh,9px);justify-content:center!important}
+#home button#condition.weather-name{font-size:clamp(24px,5.5vh,46px)!important;line-height:1.08;font-weight:750;white-space:normal;overflow-wrap:anywhere}
+#home .weather-heading{gap:3px;align-items:flex-start;flex-direction:column}
+#home .home-temp{font-size:clamp(30px,7vh,56px)!important;font-weight:700;line-height:1}
+#home #details{font-size:clamp(15px,2.8vh,24px);line-height:1.2}
+#home #place{font-size:clamp(13px,2.2vh,18px);line-height:1.1}
+@media(max-height:380px){#home button#condition.weather-name{font-size:clamp(21px,6.5vh,29px)!important}#home .home-temp{font-size:clamp(26px,8vh,34px)!important}#home #details{font-size:14px}#home .home-weather .aura-label{display:none}#home #place{display:none}}
 </style></head>
 
 <body>
@@ -842,7 +850,7 @@ button.weather-name{font-size:clamp(16px,2.4vw,34px)}
 
 <header class="header">
  <time id="headerClock" class="header-clock" aria-label="現在時刻">--:--</time>
- <div><span id="title">軍曹 / ホーム</span><small>CommandHUB AURA Edition V1.9.2</small></div>
+ <div><span id="title">軍曹 / ホーム</span><small>CommandHUB AURA Edition V1.9.3</small></div>
  <div class="aura-power" id="auraPower" data-level="unknown" role="status" aria-live="polite"><span class="aura-power-label">電力残量</span><div class="aura-power-row"><span class="aura-battery" aria-hidden="true"><span id="auraBatteryFill"></span></span><strong id="auraBatteryPercent">--%</strong></div><span id="auraBatteryStatus">確認中</span><span id="auraBatteryTime"></span></div><span class="state" id="state">READY</span>
 </header>
 
