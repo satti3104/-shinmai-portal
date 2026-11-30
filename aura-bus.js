@@ -13,6 +13,11 @@ function dateInfo(offset=0){const now=new Date(Date.now()+9*3600000);now.setUTCD
 function services(d){const a=new Set(feed.calendar.filter(x=>x.start_date<=d.date&&x.end_date>=d.date&&x[d.day]==="1").map(x=>x.service_id));for(const x of feed.exceptions)if(x.date===d.date){if(x.exception_type==="1")a.add(x.service_id);else if(x.exception_type==="2")a.delete(x.service_id);}return a;}
 function distance(s){if(!locationFix)return Infinity;const a=(+s.stop_lat-locationFix.latitude)*Math.PI/180,b=(+s.stop_lon-locationFix.longitude)*Math.PI/180;const h=Math.sin(a/2)**2+Math.cos(locationFix.latitude*Math.PI/180)*Math.cos(+s.stop_lat*Math.PI/180)*Math.sin(b/2)**2;return 6371000*2*Math.asin(Math.min(1,Math.sqrt(h)));}
 function node(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;}
+function publishBusMapStops(){
+ if(!feed||!locationFix){window.dispatchEvent(new CustomEvent("auraBusMapStops",{detail:[]}));return;}
+ const seen=new Set(),near=feed.stops.map(s=>({name:s.stop_name,lat:Number(s.stop_lat),lon:Number(s.stop_lon),distance:distance(s),operator:"bus"})).filter(s=>Number.isFinite(s.lat)&&Number.isFinite(s.lon)&&s.distance<=1000).sort((a,b)=>a.distance-b.distance).filter(s=>{if(seen.has(s.name))return false;seen.add(s.name);return true;}).slice(0,20);
+ window.dispatchEvent(new CustomEvent("auraBusMapStops",{detail:near}));
+}
 function renderBusRadar(){
  const marker=$("auraBusMarker"),name=$("auraBusName"),detail=$("auraBusDistance");if(!marker||!name||!detail)return;
  marker.setAttribute("visibility","hidden");
@@ -49,7 +54,7 @@ function renderHomeBus(groups,now,days){
  next.hidden=busPageCount<=1;next.textContent="方面切替 "+(busPageIndex+1)+"/"+busPageCount;
  home.replaceChildren(...items.slice(busPageIndex*perPage,(busPageIndex+1)*perPage).map(d=>busRow(d,true)));
 }
-function render(){renderBusRadar();if(!feed)return;
+function render(){renderBusRadar();if(document.getElementById("mapPage").classList.contains("active"))publishBusMapStops();if(!feed)return;
  const all=feed.stops.map(s=>({...s,d:distance(s)})).sort((a,b)=>a.d-b.d);
  const nearby=groupStops(all.filter(s=>s.d<=1000)),now=dateInfo(),days=[-1,0,1].map(i=>({i,s:services(dateInfo(i))}));
  renderHomeBus(nearby,now,days);
