@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>CommandHUB AURA Edition V2.1.1</title>
+<title>CommandHUB AURA Edition V2.1.2</title>
 
 <style>
 /* COMMAND HUD V5.5 — dark LCD, one responsive layout system. */
@@ -993,6 +993,48 @@ body,.app,dialog,button,input,select,textarea{font-family:var(--rpg-font)!import
 #weekly .forecast-condition>span:first-child{font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif!important;font-size:clamp(35px,5vw,70px)}
 @media(max-height:480px){#home .home-day-icon{font-size:clamp(26px,7vh,34px)}#home .home-day-desc{font-size:10px}}
 @media(max-height:350px){#home .home-day-icon{font-size:24px}#home .home-day-desc{display:none}}
+</style><style id="aura-polish-v212">
+/* One consistent compact RPG layout; actual data and existing navigation retained. */
+.app:has(#home.active){gap:4px;padding:clamp(4px,.8vh,9px)}
+#home .home-inner{gap:clamp(3px,.8vh,8px);font-size:clamp(13px,min(2.6vh,2.3vw),20px)}
+#home .home-inner>div{padding:clamp(3px,.9vh,9px);border-radius:5px!important}
+#home .aura-label{display:block!important;font-size:clamp(11px,2.1vh,17px);line-height:1.15;white-space:nowrap;margin:0;color:#fff!important}
+#home .home-overview{justify-content:center;gap:3px}
+#home .overview-meta{gap:2px;flex-wrap:nowrap}
+#home .home-date{font-size:clamp(11px,2.2vh,17px);white-space:nowrap}
+#home .home-clock{font-size:clamp(30px,min(9.5vh,8vw),72px);line-height:1.08;letter-spacing:0}
+#home .home-temp{font-size:clamp(22px,5.6vh,43px)!important}
+#home .home-weather{gap:2px!important}
+#home .home-day{padding:2px;gap:0;min-height:0}
+#home .home-day>span,#home .home-day>small{font-size:clamp(10px,1.95vh,15px)}
+#home .home-day-icon{font-size:clamp(24px,6.2vh,58px)}
+#home .home-day-desc{font-size:clamp(10px,1.7vh,14px)}
+#home .home-nearest,#home .busHome{gap:3px!important;position:relative}
+#home .home-nearest .aura-label{padding-right:70px}
+#home .home-nearest-head{right:4px;top:4px}
+#home #homeTrainNextPage,#home #busHomeNextPage{font-size:clamp(10px,1.8vh,14px)!important;white-space:nowrap}
+#home button#homeNearestStation,#home #busHomeOpen{font-size:clamp(13px,2.7vh,22px);line-height:1.2}
+#home .home-train-row,#home #busHomeDepartures .busDep{display:grid!important;grid-template-columns:minmax(0,1fr) max-content;min-height:clamp(31px,7vh,47px);gap:5px;padding:2px 5px;flex:0 0 auto;box-sizing:border-box}
+#home .home-train-row strong,#home #busHomeDepartures .busDep strong{font-size:clamp(21px,4.8vh,36px)!important;color:#ffe475!important;letter-spacing:0;line-height:1.05}
+#home .rail-countdown-label,#home .bus-departure-label{gap:1px;line-height:1.1}
+#home .rail-countdown-line,#home #busHomeDepartures .busDep .bus-route-label{font-size:clamp(10px,1.9vh,15px);line-height:1.1}
+#home .rail-countdown-direction,#home .bus-direction-label{font-size:clamp(12px,2.6vh,20px);line-height:1.15}
+#home .aura-rail-target-row{font-size:clamp(11px,2.3vh,18px);padding:3px 1px;line-height:1.2}
+#home .aura-navigation .aura-label{font-size:clamp(11px,2vh,16px)}
+#home .aura-navigation .aura-nav{gap:3px}
+#home .aura-radar-bus{padding:2px 0}
+#home .aura-reticle{display:none!important}
+#home #myNearby .myTransitCard{background:none!important;border:0!important;padding:0}
+#home .home-refresh,.dock .page-tab,.dock .btn{min-height:26px}
+#home .myHome{min-height:26px!important}
+.aura-power{padding:2px 5px;gap:1px 5px}
+.aura-power-row strong{font-size:clamp(13px,2.8vh,19px)}
+#mapPage .rpg-map-pin b{max-width:105px;overflow:hidden;text-overflow:ellipsis}
+#mapPage .map-attribution{z-index:7}
+#mapPage .map-controls{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(orientation:landscape){#home .home-inner{grid-template-columns:minmax(0,1.03fr) minmax(0,1fr) minmax(0,1.65fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto}}
+@media(orientation:portrait){#home .home-inner{grid-template-rows:minmax(0,1fr) minmax(0,.8fr) minmax(0,1.4fr) auto}#home .home-clock{font-size:clamp(27px,8vw,53px)}#home .aura-rail-target-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:420px){.app:has(#home.active) .header{padding:2px 4px!important;gap:3px}.app:has(#home.active) #auraBatteryStatus,.app:has(#home.active) #auraBatteryTime{display:none}#home .home-inner>div{padding:3px}#home .home-day-icon{font-size:clamp(22px,6.5vh,31px)}#home .home-day-desc{display:none}#home .home-day>small{font-size:10px}#home #place{display:none}#home .aura-rail-target-row{padding:1px 0}#home .aura-navigation .aura-nav{gap:1px}#home .aura-navigation .aura-label{margin:0}#home .home-nearest .aura-label{padding-right:55px}#home .home-train-row,#home #busHomeDepartures .busDep{min-height:30px;padding:1px 3px}#home .home-overview{gap:2px}}
 </style></head>
 
 <body>
@@ -1001,7 +1043,7 @@ body,.app,dialog,button,input,select,textarea{font-family:var(--rpg-font)!import
 
 <header class="header">
  <time id="headerClock" class="header-clock" aria-label="現在時刻">--:--</time>
- <div><span id="title">軍曹 / ホーム</span><small>CommandHUB AURA Edition V2.1.1</small></div>
+ <div><span id="title">軍曹 / ホーム</span><small>CommandHUB AURA Edition V2.1.2</small></div>
  <div class="aura-power" id="auraPower" data-level="unknown" role="status" aria-live="polite"><span class="aura-power-label">HP（電力）</span><div class="aura-power-row"><span class="aura-battery" aria-hidden="true"><span id="auraBatteryFill"></span></span><strong id="auraBatteryPercent">--%</strong></div><span id="auraBatteryStatus">確認中</span><span id="auraBatteryTime"></span><div class="rpg-mp"><span>MP（通信）</span><span id="rpgNetwork">確認中</span></div></div><span class="state" id="state" role="status">準備中</span>
 </header>
 
@@ -1123,7 +1165,7 @@ body,.app,dialog,button,input,select,textarea{font-family:var(--rpg-font)!import
   <button class="page-tab" type="button" data-page="3" aria-controls="scout">駅</button><button class="page-tab" type="button" data-page="4" aria-controls="busPage">バス</button>
  </div>
  <button class="btn" id="next" aria-label="次のページ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
-</nav><div class="aura-footer"><span>軍曹専用情報端末 / AURA</span><span>Classic RPG HUD ・ V2.1.1</span></div>
+</nav><div class="aura-footer"><span>軍曹専用情報端末 / AURA</span><span>Classic RPG HUD ・ V2.1.2</span></div>
 
 </main>
 
@@ -2131,7 +2173,9 @@ function refreshHomeTrainCountdown(){
  rows.sort((a,b)=>a.secondsLeft-b.secondsLeft);
  const rowHeight=Math.max(32,parseFloat(getComputedStyle(box).fontSize)*2.2);
  const wide=window.matchMedia("(min-width:700px) and (orientation:landscape)").matches;
- const rowsPerPage=Math.max(1,Math.min(rows.length,Math.floor(((box.clientHeight||80)+3)/Math.max(39,parseFloat(getComputedStyle(box).fontSize)*2.5+3))));
+ const probe=document.createElement("div");probe.className="home-train-row";probe.innerHTML='<span class="rail-countdown-label"><small class="rail-countdown-line">路線名</small><b class="rail-countdown-direction">方面</b></span><strong>00:00</strong>';box.append(probe);
+ const measured=probe.getBoundingClientRect().height||rowHeight,gap=parseFloat(getComputedStyle(box).rowGap)||3;
+ const rowsPerPage=Math.max(1,Math.min(rows.length,Math.floor(((box.clientHeight||measured)+gap)/(measured+gap))));probe.remove();
  const pageCount=Math.ceil(rows.length/rowsPerPage);
  if(Date.now()-homeTrainPageAt>=8000&&pageCount>1){homeTrainPage=(homeTrainPage+1)%pageCount;homeTrainPageAt=Date.now();}
  homeTrainPage%=pageCount;
