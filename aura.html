@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>CommandHUB AURA Edition V2.1</title>
+<title>CommandHUB AURA Edition V2.1.1</title>
 
 <style>
 /* COMMAND HUD V5.5 — dark LCD, one responsive layout system. */
@@ -984,6 +984,15 @@ body,.app,dialog,button,input,select,textarea{font-family:var(--rpg-font)!import
 #mapPage .map-hint{display:none}
 #mapPage .map-status{padding:3px 6px;font-size:clamp(11px,2vh,16px)}
 #mapPage .map-controls{gap:3px}
+</style><style id="aura-weather-icons-v211">
+#home .home-day{gap:1px;align-items:center;justify-content:space-evenly}
+#home .home-day>strong.home-day-condition{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;max-width:100%;line-height:1.05;font-size:inherit;letter-spacing:0}
+#home .home-day-icon{display:block;font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif!important;font-size:clamp(30px,6.5vh,58px);line-height:1.05}
+#home .home-day-desc{display:block;font-size:clamp(10px,1.8vh,15px);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home .home-day>small{line-height:1.05}
+#weekly .forecast-condition>span:first-child{font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif!important;font-size:clamp(35px,5vw,70px)}
+@media(max-height:480px){#home .home-day-icon{font-size:clamp(26px,7vh,34px)}#home .home-day-desc{font-size:10px}}
+@media(max-height:350px){#home .home-day-icon{font-size:24px}#home .home-day-desc{display:none}}
 </style></head>
 
 <body>
@@ -992,7 +1001,7 @@ body,.app,dialog,button,input,select,textarea{font-family:var(--rpg-font)!import
 
 <header class="header">
  <time id="headerClock" class="header-clock" aria-label="現在時刻">--:--</time>
- <div><span id="title">軍曹 / ホーム</span><small>CommandHUB AURA Edition V2.1</small></div>
+ <div><span id="title">軍曹 / ホーム</span><small>CommandHUB AURA Edition V2.1.1</small></div>
  <div class="aura-power" id="auraPower" data-level="unknown" role="status" aria-live="polite"><span class="aura-power-label">HP（電力）</span><div class="aura-power-row"><span class="aura-battery" aria-hidden="true"><span id="auraBatteryFill"></span></span><strong id="auraBatteryPercent">--%</strong></div><span id="auraBatteryStatus">確認中</span><span id="auraBatteryTime"></span><div class="rpg-mp"><span>MP（通信）</span><span id="rpgNetwork">確認中</span></div></div><span class="state" id="state" role="status">準備中</span>
 </header>
 
@@ -1114,7 +1123,7 @@ body,.app,dialog,button,input,select,textarea{font-family:var(--rpg-font)!import
   <button class="page-tab" type="button" data-page="3" aria-controls="scout">駅</button><button class="page-tab" type="button" data-page="4" aria-controls="busPage">バス</button>
  </div>
  <button class="btn" id="next" aria-label="次のページ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
-</nav><div class="aura-footer"><span>軍曹専用情報端末 / AURA</span><span>Classic RPG HUD ・ V2.1</span></div>
+</nav><div class="aura-footer"><span>軍曹専用情報端末 / AURA</span><span>Classic RPG HUD ・ V2.1.1</span></div>
 
 </main>
 
@@ -1801,7 +1810,11 @@ function renderWeather(forecast){
  for(const [label,day] of [["今日",today],["明日",tomorrow]]){
   const f=forecast.days.find(d=>d.date===day),card=document.createElement("div");card.className="home-day";
   const heading=document.createElement("span");heading.textContent=label;
-  const condition=document.createElement("strong");condition.textContent=f?f.condition[0]:"未取得";if(f)condition.style.color=f.condition[1];
+  const condition=document.createElement("strong");condition.className="home-day-condition";
+  const weatherText=f?String(f.condition[0]):"未取得";
+  const parts=weatherText.split(" "),symbol=document.createElement("span");symbol.className="home-day-icon";
+  symbol.textContent=f?parts[0]:"--";const desc=document.createElement("span");desc.className="home-day-desc";desc.textContent=f?parts.slice(1).join(" "):"未取得";
+  condition.append(symbol,desc);if(f)condition.style.color=f.condition[1];
   const temp=document.createElement("small");temp.textContent=f?formatWeatherTemperature(f.max)+" / "+formatWeatherTemperature(f.min):"-- / --";
   const rain=document.createElement("small");rain.className="home-day-rain";rain.textContent=f?"降水 "+formatWeatherChance(f.chance):"降水 --";
   card.append(heading,condition,temp,rain);two.append(card);
