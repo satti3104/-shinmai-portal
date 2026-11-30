@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>CommandHUB AURA Edition V1.9.5</title>
+<title>CommandHUB AURA Edition V1.9.6</title>
 
 <style>
 /* COMMAND HUD V5.5 — dark LCD, one responsive layout system. */
@@ -855,6 +855,21 @@ button.weather-name{font-size:clamp(16px,2.4vw,34px)}
 #home .home-day>small{font-size:clamp(11px,2vh,16px);line-height:1.1;white-space:nowrap}
 #home .home-day .home-day-rain{color:#a9cbd8}
 @media(max-height:380px){#home .home-day{padding:2px;gap:1px}#home .home-day>strong{font-size:16px}#home .home-day>small{font-size:11px}}
+</style><style id="aura-rail-v196">
+#home .home-nearest{gap:3px!important}
+#home button#homeNearestStation{font-size:inherit;line-height:1.2;font-weight:750;color:#fff}
+#home .home-nearest-head:has(#homeTrainNextPage[hidden]){display:none}
+#home .home-nearest-head:has(#homeTrainNextPage:not([hidden])){position:absolute;right:6px;top:4px}
+#home .home-nearest-head .home-nearest-label{display:none}
+#home #homeTrainNextPage{font-size:12px!important;padding:2px 4px}
+#home .home-train-countdown{gap:3px;justify-content:flex-start}
+#home .home-train-row{display:grid!important;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:5px;background:#122c39;border:1px solid #365363;border-left:3px solid #7ee7ed;border-radius:4px;padding:3px 5px;min-height:36px;flex:0 0 auto}
+#home .rail-countdown-label{display:flex;flex-direction:column;gap:1px;min-width:0;line-height:1.1}
+#home .rail-countdown-line{display:block;font-size:clamp(11px,1.9vh,15px);color:#a9cbd8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home .rail-countdown-direction{display:block;font-size:inherit;font-weight:750;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home .home-train-row strong{font-size:clamp(22px,4vh,32px)!important;line-height:1;color:#ffda91;font-variant-numeric:tabular-nums}
+@media(orientation:landscape){#home .home-inner{grid-template-rows:minmax(0,1.2fr) minmax(0,.8fr) auto;grid-template-columns:minmax(0,.95fr) minmax(0,1fr) minmax(0,1.45fr)}}
+@media(max-height:380px){#home .home-train-row{min-height:33px;padding:2px 4px}#home .rail-countdown-line{font-size:11px}}
 </style></head>
 
 <body>
@@ -863,7 +878,7 @@ button.weather-name{font-size:clamp(16px,2.4vw,34px)}
 
 <header class="header">
  <time id="headerClock" class="header-clock" aria-label="現在時刻">--:--</time>
- <div><span id="title">軍曹 / ホーム</span><small>CommandHUB AURA Edition V1.9.5</small></div>
+ <div><span id="title">軍曹 / ホーム</span><small>CommandHUB AURA Edition V1.9.6</small></div>
  <div class="aura-power" id="auraPower" data-level="unknown" role="status" aria-live="polite"><span class="aura-power-label">電力残量</span><div class="aura-power-row"><span class="aura-battery" aria-hidden="true"><span id="auraBatteryFill"></span></span><strong id="auraBatteryPercent">--%</strong></div><span id="auraBatteryStatus">確認中</span><span id="auraBatteryTime"></span></div><span class="state" id="state">READY</span>
 </header>
 
@@ -1964,7 +1979,7 @@ function refreshHomeTrainCountdown(){
  rows.sort((a,b)=>a.secondsLeft-b.secondsLeft);
  const rowHeight=Math.max(32,parseFloat(getComputedStyle(box).fontSize)*2.2);
  const wide=window.matchMedia("(min-width:700px) and (orientation:landscape)").matches;
- const rowsPerPage=Math.max(1,Math.min(rows.length,Math.floor((box.clientHeight||80)/Math.max(32,parseFloat(getComputedStyle(box).fontSize)*2.1))));
+ const rowsPerPage=Math.max(1,Math.min(rows.length,Math.floor(((box.clientHeight||80)+3)/Math.max(39,parseFloat(getComputedStyle(box).fontSize)*2.5+3))));
  const pageCount=Math.ceil(rows.length/rowsPerPage);
  if(Date.now()-homeTrainPageAt>=8000&&pageCount>1){homeTrainPage=(homeTrainPage+1)%pageCount;homeTrainPageAt=Date.now();}
  homeTrainPage%=pageCount;
@@ -1972,7 +1987,9 @@ function refreshHomeTrainCountdown(){
  $("homeTrainPageIndicator").textContent=pageCount>1?`${homeTrainPage+1}/${pageCount}`:"";
  for(const row of rows.slice(homeTrainPage*rowsPerPage,(homeTrainPage+1)*rowsPerPage)){
   const item=document.createElement("div");item.className="home-train-row";
-  const label=document.createElement("span");label.textContent=row.line+" "+row.direction;label.title=label.textContent;
+  const label=document.createElement("span");label.className="rail-countdown-label";label.title=row.line+" "+row.direction;
+  const line=document.createElement("small");line.textContent=row.line;line.className="rail-countdown-line";
+  const direction=document.createElement("b");direction.textContent=row.direction;direction.className="rail-countdown-direction";label.append(line,direction);
   const value=document.createElement("strong");
   const min=Math.floor(row.secondsLeft/60),sec=row.secondsLeft%60;
   value.textContent=String(min).padStart(2,"0")+":"+String(sec).padStart(2,"0");
