@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>CommandHUB AURA Edition V2.0.1</title>
+<title>CommandHUB AURA Edition V2.0.2</title>
 
 <style>
 /* COMMAND HUD V5.5 — dark LCD, one responsive layout system. */
@@ -927,6 +927,24 @@ dialog::backdrop{background:#000b}
 @media(orientation:landscape){#home .home-inner{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1.65fr);grid-template-rows:minmax(0,1.15fr) minmax(0,.85fr) auto;grid-template-areas:"clock radar rail" "weather radar bus" "tools tools refresh"}}
 @media(orientation:portrait){#home .home-inner{grid-template-rows:minmax(0,.75fr) minmax(0,1fr) minmax(0,1.25fr) auto;grid-template-areas:"clock weather" "radar radar" "rail bus" "tools refresh"}#home .aura-rail-target-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-height:380px){#home .aura-navigation .aura-nav{gap:2px}#home .aura-rail-target-list{gap:2px}#home .aura-rail-target-row{font-size:clamp(12px,2.6vh,16px);padding:2px 0}#home #auraBusName,#home #auraBusDistance{font-size:clamp(12px,2.6vh,16px)}}
+</style><style id="aura-bus-v202">
+#home .busHome{gap:3px!important}
+#home .bus-home-heading{display:flex;align-items:center;justify-content:space-between;min-width:0;gap:3px;flex:0 0 auto}
+#home .bus-home-heading .aura-label{margin:0}
+#home #busHomeNextPage{font-size:12px!important;padding:2px 4px;line-height:1.1}
+#home #busHomeNextPage[hidden]{display:none!important}
+#home .bus-stop-heading{display:block;text-align:left;color:#fff;background:none;border:0;padding:0;font:inherit;font-weight:750;min-width:0;line-height:1.2;flex:0 0 auto}
+#home #busHomeSummary{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:inherit}
+#home #busHomeDepartures{gap:3px;flex:1 1 0;min-height:0}
+#home #busHomeDepartures .busDep{display:grid!important;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:5px;padding:3px 5px;min-height:36px;flex:0 0 auto;border:1px solid #8798cf;border-left:3px solid #ff76c8;border-radius:4px}
+.bus-departure-label{display:flex;flex-direction:column;gap:1px;min-width:0;line-height:1.1}
+#home #busHomeDepartures .busDep .bus-route-label,.bus-route-label{display:block!important;font-size:clamp(11px,1.9vh,15px);color:#c6d2f2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.bus-direction-label{display:block;font-size:inherit;color:#fff;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home #busHomeDepartures .busDep strong{font-size:clamp(22px,4vh,32px)!important;font-weight:750;line-height:1;color:#ffe475}
+#busPage .busDep{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:8px;padding:6px;border-bottom:1px solid #8798cf}
+#busPage .bus-direction-label{white-space:normal}
+#busPage .busDep strong{color:#ffe475;font-variant-numeric:tabular-nums}
+@media(max-height:380px){#home #busHomeDepartures .busDep{min-height:33px;padding:2px 4px}}
 </style></head>
 
 <body>
@@ -935,7 +953,7 @@ dialog::backdrop{background:#000b}
 
 <header class="header">
  <time id="headerClock" class="header-clock" aria-label="現在時刻">--:--</time>
- <div><span id="title">軍曹 / ホーム</span><small>CommandHUB AURA Edition V2.0.1</small></div>
+ <div><span id="title">軍曹 / ホーム</span><small>CommandHUB AURA Edition V2.0.2</small></div>
  <div class="aura-power" id="auraPower" data-level="unknown" role="status" aria-live="polite"><span class="aura-power-label">電力残量</span><div class="aura-power-row"><span class="aura-battery" aria-hidden="true"><span id="auraBatteryFill"></span></span><strong id="auraBatteryPercent">--%</strong></div><span id="auraBatteryStatus">確認中</span><span id="auraBatteryTime"></span></div><span class="state" id="state">READY</span>
 </header>
 
@@ -970,7 +988,7 @@ dialog::backdrop{background:#000b}
    <div id="homeTrainCountdown" class="home-train-countdown">発車時刻を取得中</div>
   </div>
 
-  <div class="card busHome"><div class="aura-label">バス</div><button class="btn" id="busHomeOpen" type="button">バスの詳細</button><div id="busHomeSummary">市バスデータ未取得</div><div id="busHomeDepartures" aria-label="最寄りバス停の発車予定"></div></div>
+  <div class="card busHome"><div class="bus-home-heading"><div class="aura-label">バス</div><button class="btn" id="busHomeNextPage" type="button" hidden>方面切替</button></div><button class="bus-stop-heading" id="busHomeOpen" type="button" aria-label="バスの詳細"><span id="busHomeSummary">市バスデータ未取得</span></button><div id="busHomeDepartures" aria-label="最寄りバス停の発車予定"></div></div>
 <div class="card myHome"><div class="myHeader"><strong>06 / マイ時刻表</strong><button class="btn" id="myOpen">時刻表</button></div><div id="myNearby">時刻表未登録</div></div>  <button class="btn home-refresh" id="gpsBtn">
    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 6.1a8.3 8.3 0 0 1 13.4 4.4M17.9 17.9A8.3 8.3 0 0 1 4.5 13.5"/></svg>じょうほう更新
   </button>
@@ -1056,7 +1074,7 @@ dialog::backdrop{background:#000b}
   <button class="page-tab" type="button" data-page="3" aria-controls="scout">駅</button><button class="page-tab" type="button" data-page="4" aria-controls="busPage">バス</button>
  </div>
  <button class="btn" id="next" aria-label="次のページ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
-</nav><div class="aura-footer"><span>軍曹専用情報端末 / AURA</span><span>Classic RPG HUD ・ V2.0.1</span></div>
+</nav><div class="aura-footer"><span>軍曹専用情報端末 / AURA</span><span>Classic RPG HUD ・ V2.0.2</span></div>
 
 </main>
 
@@ -2745,7 +2763,7 @@ $("aura3dXR").onclick=async()=>{if(session){await session.end();return;}if(!read
  }catch(e){if(session)try{await session.end();}catch{}msg("空間表示開始不可："+e.message);}
 };
 dialog.addEventListener("close",()=>{if(session)session.end();});
-</script><script type="module" src="./aura-bus.js?v=150"></script><dialog id="myDialog" aria-labelledby="myTitle"><div class="myHeader"><h2 id="myTitle">マイ時刻表データベース</h2><button class="btn" id="myClose">閉じる</button></div><p>利用可能な公式時刻表をコピーして登録。端末内保存。</p><div class="myForm"><label>交通機関<select id="myType"><option value="bus">バス</option><option value="rail">鉄道</option></select></label><label>駅・停留所名<input id="myName"></label><label>路線・系統<input id="myLine"></label><label>方面・行先<input id="myDir"></label><label>緯度<input id="myLat" type="number" step="any"></label><label>経度<input id="myLon" type="number" step="any"></label><label>適用開始日<input id="myFrom" type="date"></label><label>適用終了日<input id="myTo" type="date"></label><label>出典URL・名称<input id="mySource"></label><button class="btn" id="myGPS">現在地を座標に入力</button></div><p>例：07:05 07:25 または 7時 05 25。平日・土曜・日祝を別々に入力。空欄は未登録。</p><div class="myForm myTimes"><label>平日<textarea id="myWeek" rows="6"></textarea></label><label>土曜<textarea id="mySat" rows="6"></textarea></label><label>日曜・祝日<textarea id="mySun" rows="6"></textarea></label></div><label><input type="checkbox" id="myPermission"> 利用条件とダイヤの有効期間を確認済み</label><div class="myHeader"><button class="btn" id="mySave">登録・更新</button><button class="btn" id="myNew">新規入力</button><button class="btn" id="myExport">JSONバックアップ</button><button class="btn" id="myImport">JSON一括登録</button><input id="myImportFile" type="file" accept=".json,application/json" hidden></div><p id="myStatus" role="status"></p><h3>公式時刻表参照先</h3><p id="myRegistryStatus">台帳読込中</p><div id="mySources"></div><h3>登録済み時刻表</h3><div id="myList"></div></dialog><script src="./aura-my-transit.js?v=170"></script></body>
+</script><script type="module" src="./aura-bus.js?v=202"></script><dialog id="myDialog" aria-labelledby="myTitle"><div class="myHeader"><h2 id="myTitle">マイ時刻表データベース</h2><button class="btn" id="myClose">閉じる</button></div><p>利用可能な公式時刻表をコピーして登録。端末内保存。</p><div class="myForm"><label>交通機関<select id="myType"><option value="bus">バス</option><option value="rail">鉄道</option></select></label><label>駅・停留所名<input id="myName"></label><label>路線・系統<input id="myLine"></label><label>方面・行先<input id="myDir"></label><label>緯度<input id="myLat" type="number" step="any"></label><label>経度<input id="myLon" type="number" step="any"></label><label>適用開始日<input id="myFrom" type="date"></label><label>適用終了日<input id="myTo" type="date"></label><label>出典URL・名称<input id="mySource"></label><button class="btn" id="myGPS">現在地を座標に入力</button></div><p>例：07:05 07:25 または 7時 05 25。平日・土曜・日祝を別々に入力。空欄は未登録。</p><div class="myForm myTimes"><label>平日<textarea id="myWeek" rows="6"></textarea></label><label>土曜<textarea id="mySat" rows="6"></textarea></label><label>日曜・祝日<textarea id="mySun" rows="6"></textarea></label></div><label><input type="checkbox" id="myPermission"> 利用条件とダイヤの有効期間を確認済み</label><div class="myHeader"><button class="btn" id="mySave">登録・更新</button><button class="btn" id="myNew">新規入力</button><button class="btn" id="myExport">JSONバックアップ</button><button class="btn" id="myImport">JSON一括登録</button><input id="myImportFile" type="file" accept=".json,application/json" hidden></div><p id="myStatus" role="status"></p><h3>公式時刻表参照先</h3><p id="myRegistryStatus">台帳読込中</p><div id="mySources"></div><h3>登録済み時刻表</h3><div id="myList"></div></dialog><script src="./aura-my-transit.js?v=170"></script></body>
 </html>
 
 
