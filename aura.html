@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>CommandHUB AURA Edition V1.9.4</title>
+<title>CommandHUB AURA Edition V1.9.5</title>
 
 <style>
 /* COMMAND HUD V5.5 — dark LCD, one responsive layout system. */
@@ -842,23 +842,19 @@ button.weather-name{font-size:clamp(16px,2.4vw,34px)}
 #home #details{font-size:clamp(15px,2.8vh,24px);line-height:1.2}
 #home #place{font-size:clamp(13px,2.2vh,18px);line-height:1.1}
 @media(max-height:380px){#home button#condition.weather-name{font-size:clamp(21px,6.5vh,29px)!important}#home .home-temp{font-size:clamp(26px,8vh,34px)!important}#home #details{font-size:14px}#home .home-weather .aura-label{display:none}#home #place{display:none}}
-</style><style id="aura-rail-v194">
-#home .home-nearest{gap:4px!important}
-#home .home-nearest .aura-label{color:#7ee7ed;font-weight:750}
-#home button#homeNearestStation{font-size:clamp(19px,3.8vh,31px)!important;line-height:1.12;font-weight:800;color:#fff;letter-spacing:.015em}
-#home .home-nearest-head{min-height:0;order:0}
-#home .home-nearest-head:has(#homeTrainNextPage[hidden]){display:none}
-#home .home-nearest-head:has(#homeTrainNextPage:not([hidden])){position:absolute;right:6px;top:4px}
-#home .home-nearest-head .home-nearest-label{display:none}
-#home #homeTrainNextPage{font-size:12px!important;line-height:1.1;padding:3px 5px}
-#home .home-train-countdown{gap:3px;justify-content:flex-start;color:#d1e3ec;font-size:clamp(15px,2.5vh,22px)}
-#home .home-train-row{display:grid!important;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:6px;background:#122c39;border:1px solid #365363;border-left:3px solid #7ee7ed;border-radius:4px;padding:4px 6px;min-height:40px;flex:0 0 auto}
-#home .rail-countdown-label{display:flex;flex-direction:column;gap:1px;overflow:hidden;min-width:0;line-height:1.1}
-#home .rail-countdown-line{display:block;font-size:clamp(11px,1.9vh,16px);color:#a9cbd8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#home .rail-countdown-direction{display:block;font-size:clamp(15px,2.9vh,24px);font-weight:750;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#home .home-train-row strong{font-size:clamp(25px,4.8vh,42px)!important;line-height:1;font-weight:800;color:#ffda91;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
-@media(orientation:landscape){#home .home-inner{grid-template-rows:minmax(0,1.2fr) minmax(0,.8fr) auto;grid-template-columns:minmax(0,.95fr) minmax(0,1fr) minmax(0,1.45fr)}}
-@media(max-height:380px){#home button#homeNearestStation{font-size:19px!important}#home .home-train-row{min-height:36px;padding:2px 4px;gap:3px}#home .rail-countdown-direction{font-size:15px}#home .rail-countdown-line{font-size:11px}#home .home-train-row strong{font-size:25px!important}#home .home-nearest{gap:2px!important}}
+</style><style id="aura-weather-v195">
+#home .home-weather{justify-content:flex-start!important;gap:3px!important}
+#home .home-weather .weather-heading{flex:0 0 auto;gap:1px}
+#home .home-weather #condition{display:none}
+#home .home-weather #details{display:none}
+#home .home-weather #place{font-size:11px;line-height:1.1}
+#home .home-two-day{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:1 1 0;min-height:0;gap:4px}
+#home .home-day{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;min-width:0;border:1px solid #365363;background:#102631;padding:4px;border-radius:3px;overflow:hidden}
+#home .home-day>span{font-size:clamp(12px,2vh,16px);font-weight:700;color:#a9cbd8;white-space:nowrap}
+#home .home-day>strong{font-size:clamp(16px,3vh,27px);line-height:1.05;white-space:nowrap;letter-spacing:-.045em}
+#home .home-day>small{font-size:clamp(11px,2vh,16px);line-height:1.1;white-space:nowrap}
+#home .home-day .home-day-rain{color:#a9cbd8}
+@media(max-height:380px){#home .home-day{padding:2px;gap:1px}#home .home-day>strong{font-size:16px}#home .home-day>small{font-size:11px}}
 </style></head>
 
 <body>
@@ -867,7 +863,7 @@ button.weather-name{font-size:clamp(16px,2.4vw,34px)}
 
 <header class="header">
  <time id="headerClock" class="header-clock" aria-label="現在時刻">--:--</time>
- <div><span id="title">軍曹 / ホーム</span><small>CommandHUB AURA Edition V1.9.4</small></div>
+ <div><span id="title">軍曹 / ホーム</span><small>CommandHUB AURA Edition V1.9.5</small></div>
  <div class="aura-power" id="auraPower" data-level="unknown" role="status" aria-live="polite"><span class="aura-power-label">電力残量</span><div class="aura-power-row"><span class="aura-battery" aria-hidden="true"><span id="auraBatteryFill"></span></span><strong id="auraBatteryPercent">--%</strong></div><span id="auraBatteryStatus">確認中</span><span id="auraBatteryTime"></span></div><span class="state" id="state">READY</span>
 </header>
 
@@ -891,7 +887,7 @@ button.weather-name{font-size:clamp(16px,2.4vw,34px)}
    <div class="meta" id="details">
     体感 --° / 降水 --%
    </div>
-   <div class="meta" id="rainnext">
+   <div id="homeTwoDay" class="home-two-day" aria-label="今日と明日の予報"><div class="home-day"><span>今日</span><strong>--</strong><small>-- / --</small></div><div class="home-day"><span>明日</span><strong>--</strong><small>-- / --</small></div></div><div class="meta" id="rainnext">
     次の雨：確認中
    </div>
   </div>
@@ -1646,6 +1642,17 @@ function renderWeather(forecast){
  $("details").textContent=
   "🌡️ 体感 "+formatWeatherTemperature(forecast.apparent)+" / 💧 降水 "+formatWeatherChance(forecast.chance);
  $("rainnext").textContent="☔ 次の雨："+forecast.rain;
+ const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+ const tomorrow=new Date(Date.now()+9*3600000+86400000).toISOString().slice(0,10);
+ const two=$("homeTwoDay");two.replaceChildren();
+ for(const [label,day] of [["今日",today],["明日",tomorrow]]){
+  const f=forecast.days.find(d=>d.date===day),card=document.createElement("div");card.className="home-day";
+  const heading=document.createElement("span");heading.textContent=label;
+  const condition=document.createElement("strong");condition.textContent=f?f.condition[0]:"未取得";if(f)condition.style.color=f.condition[1];
+  const temp=document.createElement("small");temp.textContent=f?formatWeatherTemperature(f.max)+" / "+formatWeatherTemperature(f.min):"-- / --";
+  const rain=document.createElement("small");rain.className="home-day-rain";rain.textContent=f?"降水 "+formatWeatherChance(f.chance):"降水 --";
+  card.append(heading,condition,temp,rain);two.append(card);
+ }
  $("weekrows").replaceChildren(rows);
 }
 
@@ -1957,7 +1964,7 @@ function refreshHomeTrainCountdown(){
  rows.sort((a,b)=>a.secondsLeft-b.secondsLeft);
  const rowHeight=Math.max(32,parseFloat(getComputedStyle(box).fontSize)*2.2);
  const wide=window.matchMedia("(min-width:700px) and (orientation:landscape)").matches;
- const rowsPerPage=Math.max(1,Math.min(rows.length,Math.floor(((box.clientHeight||80)+3)/Math.max(44,parseFloat(getComputedStyle(box).fontSize)*2.85+3))));
+ const rowsPerPage=Math.max(1,Math.min(rows.length,Math.floor((box.clientHeight||80)/Math.max(32,parseFloat(getComputedStyle(box).fontSize)*2.1))));
  const pageCount=Math.ceil(rows.length/rowsPerPage);
  if(Date.now()-homeTrainPageAt>=8000&&pageCount>1){homeTrainPage=(homeTrainPage+1)%pageCount;homeTrainPageAt=Date.now();}
  homeTrainPage%=pageCount;
@@ -1965,9 +1972,7 @@ function refreshHomeTrainCountdown(){
  $("homeTrainPageIndicator").textContent=pageCount>1?`${homeTrainPage+1}/${pageCount}`:"";
  for(const row of rows.slice(homeTrainPage*rowsPerPage,(homeTrainPage+1)*rowsPerPage)){
   const item=document.createElement("div");item.className="home-train-row";
-  const label=document.createElement("span");label.className="rail-countdown-label";label.title=row.line+" "+row.direction;
-  const line=document.createElement("small");line.textContent=row.line;line.className="rail-countdown-line";
-  const direction=document.createElement("b");direction.textContent=row.direction;direction.className="rail-countdown-direction";label.append(line,direction);
+  const label=document.createElement("span");label.textContent=row.line+" "+row.direction;label.title=label.textContent;
   const value=document.createElement("strong");
   const min=Math.floor(row.secondsLeft/60),sec=row.secondsLeft%60;
   value.textContent=String(min).padStart(2,"0")+":"+String(sec).padStart(2,"0");
