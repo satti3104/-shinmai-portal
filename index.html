@@ -359,7 +359,7 @@ button.home-nearest-value{font-size:1.1rem;line-height:1.3;min-width:0;overflow:
 .rail-disclaimer{flex:0 0 auto;color:var(--muted);font-size:11px;line-height:1.3;margin-top:5px}
 #stationList{flex:1 1 0;max-height:none;overflow:auto;padding:0 3px 2px}
 #stationList .url{position:sticky;top:0;z-index:1;min-height:36px;background:var(--surface)}
-.station-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.station-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .station-actions .btn,#stationOffline{min-height:34px;font-size:.8125rem;padding:6px 2px}
 .station-row{padding:7px 0}
 .station-row .tt-station{font-size:.8125rem;min-height:32px}
@@ -627,7 +627,7 @@ dialog,.station-panel{scrollbar-color:#79838b var(--surface)}
     <div id="nearTrainNext">次発時刻を確認中</div><button class="btn" id="nearTrainTimetable" hidden>この駅の時刻表</button><button class="btn" id="nearTrainReload">発車予定を更新</button><small>時刻表上の予定時刻。遅延・運休は未反映</small></div>
    <div id="stationList" tabindex="0" role="region" aria-label="周辺の駅一覧" hidden></div>
   </div>
-  <div class="station-actions"><button class="btn" id="stationScan">再検索</button><button class="btn" id="stationOffline">駅・バス停</button><button class="btn" id="timetableBtn">時刻表</button></div>
+  <div class="station-actions"><button class="btn" id="stationScan">駅検索</button><button class="btn" id="busScan" type="button" aria-pressed="false">バス検索</button><button class="btn" id="stationOffline">駅・バス停</button><button class="btn" id="timetableBtn">時刻表</button></div>
   <div class="rail-disclaimer">予定時刻・遅延や運休は未反映</div>
  </div>
 </section>
@@ -840,7 +840,7 @@ function renderHUDStatus(){
  $("weeklyRefresh").setAttribute("aria-busy",String(Boolean(weatherRequest)));
 }
 
-let railView="departures",railDirectionIndex=0,railDirectionStation=null,stationSelectionMode="auto";
+let railView="departures",railDirectionIndex=0,railDirectionStation=null,stationSelectionMode="auto",transportScanMode="rail";
 function setRailView(view){
  railView=view;
  $("railDeparturesTab").setAttribute("aria-pressed",String(view==="departures"));
@@ -1752,7 +1752,8 @@ function heartRailsStationRecords(payload){
  });
 }
 async function scanStations(knownPosition=null){
- if(stationBusy||(knownPosition?.coords&&stationSelectionMode==="manual"))return;
+ if(transportScanMode==="bus")return scanBusStops(knownPosition);
+ if(stationBusy||busScanBusy||(knownPosition?.coords&&stationSelectionMode==="manual"))return;
  stationBusy=true;const generation=++stationGeneration;
  const button=$("stationScan");button.disabled=true;button.setAttribute("aria-busy","true");
  $("stationAccuracy").textContent="GPS精度：確認中";
@@ -1828,7 +1829,84 @@ function invalidateStationResults(){
  $("stationStatus").textContent="現在地を更新中（前回の駅一覧を保持）";
  $("stationAccuracy").textContent="GPS精度：未確認";
 }
-$("stationScan").onclick=()=>{stationSelectionMode="auto";scanStations();};
+function chooseTransportScan(mode){
+ if(stationBusy||busScanBusy)return false;
+ transportScanMode=mode;
+ stationSelectionMode="auto";
+ $("busScan").setAttribute("aria-pressed",String(mode==="bus"));
+ $("stationScan").setAttribute("aria-pressed",String(mode==="rail"));
+ return true;
+}
+let busScanBusy=false,busPositionCache=null;
+function matchBusName(name,stop){
+ const norm=s=>String(s||"").normalize("NFKC").replace(/\s/g,"").replace(/(?:バス停|停留所)$/,"");
+ const a=norm(name),b=norm(stop.name);
+ return a===b||(b==="名鉄東岡崎駅"&&(a==="東岡崎駅"||a==="名鉄東岡崎駅北口"))||(b==="岡崎市シビックセンター"&&(a==="岡崎市シビックセンター前"||a==="シビックセンター前"));
+}
+function matchNearbyBusStops(elements,origin,stops){
+ const best=new Map();
+ for(const e of elements){
+  const t=e.tags||{},point=e.type==="node"?e:e.center;
+  if(!point||!Number.isFinite(point.lat)||!Number.isFinite(point.lon))continue;
+  if(t.highway!=="bus_stop"&&!(t.public_transport==="platform"&&t.bus==="yes"))continue;
+  if(t.disused==="yes"||t.abandoned==="yes")continue;
+  const name=japaneseName(t),operator=t["operator:ja"]||t.operator||"";
+  if(operator&&!/名鉄バス|Meitetsu Bus/i.test(operator))continue;
+  for(const stop of stops){
+   if(!matchBusName(name,stop))continue;
+   const distance=stationDistance(origin,point);
+   if(distance>1000)continue;
+   const item={...stop,lat:point.lat,lon:point.lon,distance,bearing:stationBearing(origin,point),positionSource:"OpenStreetMap・停留所名照合"};
+   if(!best.has(stop.id)||distance<best.get(stop.id).distance)best.set(stop.id,item);
+  }
+ }
+ return [...best.values()].sort((a,b)=>a.distance-b.distance);
+}
+async function scanBusStops(knownPosition=null){
+ if(busScanBusy||stationBusy||stationSelectionMode==="manual")return;
+ busScanBusy=true;
+ const button=$("busScan");button.disabled=true;button.setAttribute("aria-busy","true");
+ $("stationStatus").textContent="登録済みバス停を検索中…";
+ $("stationAccuracy").textContent="GPS精度：確認中";
+ try{
+  const p=(knownPosition?.coords?knownPosition:null)||pos||await acquirePosition();
+  const origin={lat:p.coords.latitude,lon:p.coords.longitude,accuracy:p.coords.accuracy};
+  if(!Number.isFinite(origin.lat)||!Number.isFinite(origin.lon))throw Error("GPS座標未取得");
+  const stops=[...timetableStations.values()].filter(s=>s.operator==="meitetsubus");
+  let elements;
+  if(busPositionCache&&Date.now()-busPositionCache.time<900000&&stationDistance(origin,busPositionCache.origin)<=150)elements=busPositionCache.elements;
+  else{
+   const query=`[out:json][timeout:8];(nwr(around:1250,${origin.lat},${origin.lon})[highway=bus_stop];nwr(around:1250,${origin.lat},${origin.lon})[public_transport=platform][bus=yes];);out center;`;
+   for(const endpoint of ["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"]){
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6500);
+    try{
+     const response=await fetch(endpoint,{method:"POST",body:new URLSearchParams({data:query}),signal:controller.signal});
+     if(!response.ok)throw Error("HTTP "+response.status);
+     const json=await response.json();
+     if(json.remark||!Array.isArray(json.elements))throw Error("応答不完全");
+     elements=json.elements;busPositionCache={origin,time:Date.now(),elements};break;
+    }catch(error){}finally{clearTimeout(timer);}
+   }
+  }
+  if(transportScanMode!=="bus"||stationSelectionMode==="manual")return;
+  if(!elements)throw Error("地図データ通信失敗");
+  const matches=matchNearbyBusStops(elements,origin,stops);
+  renderStations(matches,origin,false);
+  $("stationStatus").textContent=matches.length?`周辺の登録済みバス停 ${matches.length}件（乗り場は現地確認）`:"半径1kmに登録済みバス停の一致なし";
+  if(!matches.length){$("nearTrainStation").textContent="登録済みバス停なし";$("homeNearestStation").textContent="登録済みバス停なし";}
+  setRailView(matches.length?"departures":"stations");
+ }catch(error){
+  if(transportScanMode==="bus"&&stationSelectionMode!=="manual"){
+   updateNearTrain(null);
+   $("nearTrainStation").textContent="バス停検索失敗";
+   $("homeNearestStation").textContent="バス停検索失敗";
+   $("stationStatus").textContent="バス停位置未取得・手動選択してください";
+   $("stationAccuracy").textContent="GPS精度：未確認";
+  }
+ }finally{busScanBusy=false;button.disabled=false;button.removeAttribute("aria-busy");}
+}
+$("stationScan").onclick=()=>{if(chooseTransportScan("rail"))scanStations();};
+$("busScan").onclick=()=>{if(chooseTransportScan("bus"))scanStations();};
 /* END STATION SCANNER */
 
 /* Nagoya City CC BY 4.0 pocket timetables, transformed to service-day minutes. */
@@ -1924,7 +2002,7 @@ function parseImportedTimetables(text){
   const records=byStation.get(station.id)||[];
   records.push({
    line,direction,imported:true,source:data.source.trim(),validFrom:data.validFrom,validThrough:data.validThrough,
-   notes:station.operator==="meitetsubus"?[row.coverage||"収録便のみ", "予定時刻・遅延や運休未反映", "有効期間は暫定", "停留所は手動選択"].join(" / "):undefined,
+   notes:station.operator==="meitetsubus"?[row.coverage||"収録便のみ", "予定時刻・遅延や運休未反映", "有効期間は暫定", "GPS検索は地図上の停留所名との照合・乗り場は現地確認"].join(" / "):undefined,
    weekday:parseRailDepartures(row.weekday,description+"の平日ダイヤ"),
    holiday:parseRailDepartures(row.holiday,description+"の土休日ダイヤ"),
   });
