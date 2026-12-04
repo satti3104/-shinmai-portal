@@ -618,8 +618,8 @@ dialog,.station-panel{scrollbar-color:#79838b var(--surface)}
   <button class="btn" id="scanBtn">GPSを更新</button>
  </div>
  <div class="station-panel card">
-  <div class="rail-heading"><h2>駅・発車案内</h2><span class="rail-mode" id="railMode">現在地周辺</span></div>
-  <div class="rail-tabs" role="group" aria-label="駅情報の表示"><button id="railDeparturesTab" class="btn" type="button" aria-pressed="true" aria-controls="nearTrainCard">発車予定</button><button id="railStationsTab" class="btn" type="button" aria-pressed="false" aria-controls="stationList">駅一覧</button></div>
+  <div class="rail-heading"><h2>駅・バス発車案内</h2><span class="rail-mode" id="railMode">現在地周辺</span></div>
+  <div class="rail-tabs" role="group" aria-label="駅情報の表示"><button id="railDeparturesTab" class="btn" type="button" aria-pressed="true" aria-controls="nearTrainCard">発車予定</button><button id="railStationsTab" class="btn" type="button" aria-pressed="false" aria-controls="stationList">駅・バス停</button></div>
   <div id="stationStatus" role="status" aria-live="polite">再検索、または駅を選択</div>
   <div class="rail-body">
    <div id="nearTrainCard" class="card"><strong>最寄り駅の発車予定</strong><div id="nearTrainStation">駅検索待ち</div>
@@ -627,7 +627,7 @@ dialog,.station-panel{scrollbar-color:#79838b var(--surface)}
     <div id="nearTrainNext">次発時刻を確認中</div><button class="btn" id="nearTrainTimetable" hidden>この駅の時刻表</button><button class="btn" id="nearTrainReload">発車予定を更新</button><small>時刻表上の予定時刻。遅延・運休は未反映</small></div>
    <div id="stationList" tabindex="0" role="region" aria-label="周辺の駅一覧" hidden></div>
   </div>
-  <div class="station-actions"><button class="btn" id="stationScan">再検索</button><button class="btn" id="stationOffline">駅を選ぶ</button><button class="btn" id="timetableBtn">時刻表</button></div>
+  <div class="station-actions"><button class="btn" id="stationScan">再検索</button><button class="btn" id="stationOffline">駅・バス停</button><button class="btn" id="timetableBtn">時刻表</button></div>
   <div class="rail-disclaimer">予定時刻・遅延や運休は未反映</div>
  </div>
 </section>
@@ -667,8 +667,8 @@ dialog,.station-panel{scrollbar-color:#79838b var(--surface)}
 <dialog id="ttDialog" aria-labelledby="ttTitle">
 <div class="tt-header"><h2 id="ttTitle">駅の時刻表</h2><button class="btn" id="ttClose">閉じる</button></div>
 <div class="tt-filter">
- <div><label for="ttOperator">事業者</label><select id="ttOperator"><option value="">全事業者</option><option value="subway">地下鉄</option><option value="jr">JR東海</option><option value="meitetsu">名鉄</option></select></div>
- <div><label for="ttStationSearch">駅名検索</label><input id="ttStationSearch" class="url" type="search" autocomplete="off" placeholder="例：金山"></div>
+ <div><label for="ttOperator">事業者</label><select id="ttOperator"><option value="">全事業者</option><option value="subway">地下鉄</option><option value="jr">JR東海</option><option value="meitetsu">名鉄</option><option value="meitetsubus">名鉄バス</option></select></div>
+ <div><label for="ttStationSearch">駅・バス停検索</label><input id="ttStationSearch" class="url" type="search" autocomplete="off" placeholder="例：金山"></div>
 </div>
 <label for="ttStation">駅</label><select id="ttStation"></select><div class="tt-step"><button class="btn" id="ttStationPrev">前の駅</button><strong id="ttStationLabel">駅</strong><button class="btn" id="ttStationNext">次の駅</button></div>
 <div id="ttDirectionControls" hidden><label for="ttDirection">路線・方面</label><select id="ttDirection"></select><div class="tt-step"><button class="btn" id="ttDirPrev">前の方面</button><strong id="ttDirLabel">方面</strong><button class="btn" id="ttDirNext">次の方面</button></div></div>
@@ -688,6 +688,7 @@ dialog,.station-panel{scrollbar-color:#79838b var(--surface)}
 <script src="./meitetsu-timetable-20260314.js"></script>
 <script src="./jr-tokaido-timetable.js"></script>
 <script src="./meitetsu-nagoya-toyohashi-timetable.js"></script>
+<script src="./meitetsu-bus-okazaki-timetable.js"></script>
 <script>
 (()=>{
 "use strict";
@@ -859,7 +860,7 @@ function renderRailDirection(){
  $("railDirectionLabel").title=name;
  $("railDirectionCount").textContent=groups.length>1?(railDirectionIndex+1)+"/"+groups.length:"";
  $("railMode").textContent=stationSelectionMode==="manual"?"手動選択":"現在地周辺";
- if(stationSelectionMode==="manual"&&homeTrainStation)$("stationStatus").textContent="選択した駅の発車予定を表示";
+ if(stationSelectionMode==="manual"&&homeTrainStation)$("stationStatus").textContent="選択した駅・バス停の発車予定を表示";
 }
 $("railDeparturesTab").onclick=()=>setRailView("departures");
 $("railStationsTab").onclick=()=>setRailView("stations");
@@ -1699,24 +1700,27 @@ function renderStations(stations,origin,cached){
 }
 function showOfflineStations(){
  const list=$("stationList");list.replaceChildren();
- const search=document.createElement("input");search.className="url";search.placeholder="駅名で絞り込み（例：丸の内）";search.setAttribute("aria-label","駅名検索");
+ const search=document.createElement("input");search.className="url";search.placeholder="駅・バス停名で絞り込み";search.setAttribute("aria-label","駅・バス停検索");
+ const busFilter=document.createElement("button");busFilter.className="btn tt-station";busFilter.type="button";busFilter.textContent="名鉄バスのみ";busFilter.setAttribute("aria-pressed","false");
+ let busOnly=false;
  const results=document.createElement("div");
  const render=()=>{
   results.replaceChildren();
-  for(const station of filterTimetableStations(search.value)){
+  for(const station of filterTimetableStations(search.value,busOnly?"meitetsubus":"")){
    const button=document.createElement("button");button.className="btn tt-station";
    button.textContent=railStationLabel(station)+" / 時刻表";
    button.onclick=()=>{stationSelectionMode="manual";updateNearTrain(station,"手動選択");setRailView("departures");openTimetable(station.id);};
    results.append(button);
   }
-  if(!results.children.length)results.textContent="一致する駅がありません";
+  if(!results.children.length)results.textContent="一致する駅・バス停がありません";
  };
- search.addEventListener("input",render);render();list.append(search,results);
- $("stationStatus").textContent="オフライン駅一覧（距離順ではありません）";
+ busFilter.onclick=()=>{busOnly=!busOnly;busFilter.setAttribute("aria-pressed",String(busOnly));busFilter.textContent=busOnly?"全駅・バス停":"名鉄バスのみ";search.value="";render();};
+ search.addEventListener("input",render);render();list.append(busFilter,search,results);
+ $("stationStatus").textContent="オフライン駅・バス停一覧（距離順ではありません）";
  setRailView("stations");
  if(page===3)search.focus({preventScroll:true});
  if(!homeTrainStation){
-  $("homeNearestStation").textContent="駅を選んで発車案内を表示";
+  $("homeNearestStation").textContent="駅・バス停を選んで発車案内を表示";
   $("homeTrainCountdown").textContent="";
  }
 }
@@ -1834,6 +1838,7 @@ const railOperators={
  subway:{label:"地下鉄",url:"https://www.kotsu.city.nagoya.jp/yomiage/subwaydia/"},
  jr:{label:"JR東海",url:"https://railway.jr-central.co.jp/time-schedule/search/"},
  meitetsu:{label:"名鉄",url:"https://www.meitetsu.co.jp/train/"},
+ meitetsubus:{label:"名鉄バス",url:"https://www.meitetsu-bus.co.jp/rosen/"},
 };
 const railStationData=typeof AICHI_RAIL_STATIONS==="undefined"?[]:AICHI_RAIL_STATIONS;
 const timetableStations=new Map();
@@ -1849,6 +1854,11 @@ for(const record of TT_DATA){
  const records=subwayTimetables.get(id)||[];
  records.push(record);
  subwayTimetables.set(id,records);
+}
+// Bus stops are selectable but deliberately excluded from the GPS rail index until coordinates are verified.
+for(const row of window.SHINMAI_MEITETSU_BUS_OKAZAKI?.schedules||[]){
+ if(typeof row.stopId!=="string"||!row.stopId.startsWith("meitetsubus:")||typeof row.stopName!=="string"||!row.stopName.trim())continue;
+ timetableStations.set(row.stopId,{id:row.stopId,operator:"meitetsubus",name:row.stopName,lines:[row.line],sourceUrls:row.sourceUrls||[]});
 }
 const sortedTimetableStations=[...timetableStations.values()].sort(
  (a,b)=>a.name.localeCompare(b.name,"ja")||a.operator.localeCompare(b.operator)
@@ -1901,9 +1911,9 @@ function parseImportedTimetables(text){
  const byStation=new Map();
  const directions=new Set();
  for(const [index,row] of data.schedules.entries()){
-  const station=timetableStations.get(row?.stationId);
+  const station=timetableStations.get(data.mode==="bus"?row?.stopId:row?.stationId);
   const description="時刻表 "+(index+1)+"件目";
-  if(!station||station.operator==="subway")throw new Error(description+"のJR東海・名鉄の駅IDを確認してください。");
+  if(!station||station.operator==="subway"||(data.mode==="bus")!==(station.operator==="meitetsubus"))throw new Error(description+"の駅ID・バス停IDを確認してください。");
   if(typeof row.line!=="string"||!row.line.trim()||typeof row.direction!=="string"||!row.direction.trim()){
    throw new Error(description+"に路線と方面を指定してください。");
   }
@@ -1914,6 +1924,7 @@ function parseImportedTimetables(text){
   const records=byStation.get(station.id)||[];
   records.push({
    line,direction,imported:true,source:data.source.trim(),validFrom:data.validFrom,validThrough:data.validThrough,
+   notes:station.operator==="meitetsubus"?[row.coverage||"収録便のみ", "予定時刻・遅延や運休未反映", "有効期間は暫定", "停留所は手動選択"].join(" / "):undefined,
    weekday:parseRailDepartures(row.weekday,description+"の平日ダイヤ"),
    holiday:parseRailDepartures(row.holiday,description+"の土休日ダイヤ"),
   });
@@ -1973,8 +1984,8 @@ function populateDirections(){
  const official=$("ttOfficial");
  official.hidden=!operator;
  if(operator){
-  official.href=operator.url;
-  official.textContent=operator.label+" 公式時刻表";
+  official.href=station.operator==="meitetsubus"?(station.sourceUrls?.[0]||operator.url):operator.url;
+  official.textContent=station.operator==="meitetsubus"?"名鉄バス 時刻表出典":operator.label+" 公式時刻表";
  }
  $("ttExternalData").hidden=!station||station.operator==="subway";
  dialogTimetables=stationTimetables(station?.id);
@@ -1996,7 +2007,7 @@ function openTimetable(stationId){
  ttReturnFocus=document.activeElement;
  const station=timetableStations.get(stationId);
  if(station){
-  $("ttOperator").value="";
+  $("ttOperator").value=station.operator==="meitetsubus"?"meitetsubus":"";
   $("ttStationSearch").value=station.name;
   populateTimetableStations(station.id);
  }
@@ -2033,7 +2044,7 @@ function renderTimetable(){
  });
 }
 builtinRailTimetables={byStation:new Map()};
-for(const dataset of [window.SHINMAI_MEITETSU_TIMETABLE,window.SHINMAI_JR_TOKAIDO_TIMETABLE,window.SHINMAI_MEITETSU_NAGOYA_TOYOHASHI]){
+for(const dataset of [window.SHINMAI_MEITETSU_TIMETABLE,window.SHINMAI_JR_TOKAIDO_TIMETABLE,window.SHINMAI_MEITETSU_NAGOYA_TOYOHASHI,window.SHINMAI_MEITETSU_BUS_OKAZAKI]){
  if(!dataset)continue;
  try{
   const parsed=parseImportedTimetables(JSON.stringify(dataset));
