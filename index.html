@@ -685,11 +685,11 @@ dialog,.station-panel{scrollbar-color:#79838b var(--surface)}
 <p>出典：<a href="https://data.bodik.jp/dataset/231002_7107070000_subway-timetable" target="_blank" rel="noopener">名古屋市 地下鉄駅別ポケット時刻表</a>（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>）を加工。2026-10-23取得。祝日：<a href="https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html" target="_blank" rel="noopener">内閣府</a>（2026–2027年）。</p>
 </dialog>
 <script src="./aichi-stations.js"></script>
-<script src="./meitetsu-timetable-20260314.js"></script>
+<script src="./meitetsu-4stations-20260314.js"></script>
 <script src="./jr-tokaido-timetable.js"></script>
-<script src="./meitetsu-nagoya-toyohashi-timetable.js"></script>
+
 <script src="./meitetsu-bus-okazaki-timetable.js"></script>
-<script src="./meitetsu-up-three-stations.js"></script>
+
 <script>
 (()=>{
 "use strict";
@@ -2124,7 +2124,7 @@ function renderTimetable(){
  });
 }
 builtinRailTimetables={byStation:new Map()};
-for(const dataset of [window.SHINMAI_MEITETSU_TIMETABLE,window.SHINMAI_JR_TOKAIDO_TIMETABLE,window.SHINMAI_MEITETSU_NAGOYA_TOYOHASHI,window.SHINMAI_MEITETSU_BUS_OKAZAKI,window.SHINMAI_MEITETSU_UP_THREE]){
+for(const dataset of [window.SHINMAI_MEITETSU_4STATIONS,window.SHINMAI_JR_TOKAIDO_TIMETABLE,window.SHINMAI_MEITETSU_BUS_OKAZAKI]){
  if(!dataset)continue;
  try{
   const parsed=parseImportedTimetables(JSON.stringify(dataset));
