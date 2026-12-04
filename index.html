@@ -687,6 +687,7 @@ dialog,.station-panel{scrollbar-color:#79838b var(--surface)}
 <script src="./aichi-stations.js"></script>
 <script src="./meitetsu-timetable-20260314.js"></script>
 <script src="./jr-tokaido-timetable.js"></script>
+<script src="./meitetsu-nagoya-toyohashi-timetable.js"></script>
 <script>
 (()=>{
 "use strict";
@@ -2032,7 +2033,7 @@ function renderTimetable(){
  });
 }
 builtinRailTimetables={byStation:new Map()};
-for(const dataset of [window.SHINMAI_MEITETSU_TIMETABLE,window.SHINMAI_JR_TOKAIDO_TIMETABLE]){
+for(const dataset of [window.SHINMAI_MEITETSU_TIMETABLE,window.SHINMAI_JR_TOKAIDO_TIMETABLE,window.SHINMAI_MEITETSU_NAGOYA_TOYOHASHI]){
  if(!dataset)continue;
  try{
   const parsed=parseImportedTimetables(JSON.stringify(dataset));
