@@ -689,6 +689,7 @@ dialog,.station-panel{scrollbar-color:#79838b var(--surface)}
 <script src="./jr-tokaido-timetable.js"></script>
 <script src="./meitetsu-nagoya-toyohashi-timetable.js"></script>
 <script src="./meitetsu-bus-okazaki-timetable.js"></script>
+<script src="./meitetsu-up-three-stations.js"></script>
 <script>
 (()=>{
 "use strict";
@@ -1900,6 +1901,7 @@ async function scanBusStops(knownPosition=null){
    updateNearTrain(null);
    $("nearTrainStation").textContent="バス停検索失敗";
    $("homeNearestStation").textContent="バス停検索失敗";
+   $("stationList").replaceChildren();
    $("stationStatus").textContent="バス停位置未取得・手動選択してください";
    $("stationAccuracy").textContent="GPS精度：未確認";
   }
@@ -2122,7 +2124,7 @@ function renderTimetable(){
  });
 }
 builtinRailTimetables={byStation:new Map()};
-for(const dataset of [window.SHINMAI_MEITETSU_TIMETABLE,window.SHINMAI_JR_TOKAIDO_TIMETABLE,window.SHINMAI_MEITETSU_NAGOYA_TOYOHASHI,window.SHINMAI_MEITETSU_BUS_OKAZAKI]){
+for(const dataset of [window.SHINMAI_MEITETSU_TIMETABLE,window.SHINMAI_JR_TOKAIDO_TIMETABLE,window.SHINMAI_MEITETSU_NAGOYA_TOYOHASHI,window.SHINMAI_MEITETSU_BUS_OKAZAKI,window.SHINMAI_MEITETSU_UP_THREE]){
  if(!dataset)continue;
  try{
   const parsed=parseImportedTimetables(JSON.stringify(dataset));
