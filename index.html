@@ -686,6 +686,7 @@ dialog,.station-panel{scrollbar-color:#79838b var(--surface)}
 </dialog>
 <script src="./aichi-stations.js"></script>
 <script src="./meitetsu-timetable-20260314.js"></script>
+<script src="./jr-tokaido-timetable.js"></script>
 <script>
 (()=>{
 "use strict";
@@ -2030,10 +2031,16 @@ function renderTimetable(){
   const dest=document.createElement('div');dest.textContent=timetableDestination(r,flag);box.append(time,dest);result.append(box);
  });
 }
-try{
- if(window.SHINMAI_MEITETSU_TIMETABLE)builtinRailTimetables=parseImportedTimetables(JSON.stringify(window.SHINMAI_MEITETSU_TIMETABLE));
-}catch(error){
- console.warn("Built-in Meitetsu timetable failed",error);
+builtinRailTimetables={byStation:new Map()};
+for(const dataset of [window.SHINMAI_MEITETSU_TIMETABLE,window.SHINMAI_JR_TOKAIDO_TIMETABLE]){
+ if(!dataset)continue;
+ try{
+  const parsed=parseImportedTimetables(JSON.stringify(dataset));
+  for(const [id,records] of parsed.byStation){
+   const existing=builtinRailTimetables.byStation.get(id)||[];
+   builtinRailTimetables.byStation.set(id,[...existing,...records]);
+  }
+ }catch(error){console.warn("Built-in timetable failed",error);}
 }
 try{
  const saved=localStorage.getItem(railTimetableStorageKey);
