@@ -1206,6 +1206,8 @@ body,.app,dialog,button,input,select,textarea{font-family:var(--rpg-font)!import
 <p>出典：<a href="https://data.bodik.jp/dataset/231002_7107070000_subway-timetable" target="_blank" rel="noopener">名古屋市 地下鉄駅別ポケット時刻表</a>（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>）を加工。2026-10-23取得。祝日：<a href="https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html" target="_blank" rel="noopener">内閣府</a>（2026–2027年）。</p>
 </dialog>
 <script src="./aichi-stations.js"></script>
+<script src="./meitetsu-4stations-20260314.js"></script>
+<script src="./jr-tokaido-timetable.js"></script>
 <script>
 (()=>{
 "use strict";
@@ -2502,7 +2504,7 @@ function parseImportedTimetables(text){
   directions.add(key);
   const records=byStation.get(station.id)||[];
   records.push({
-   line,direction,imported:true,
+   line,direction,imported:true,source:data.source.trim(),validFrom:data.validFrom,validThrough:data.validThrough,
    weekday:parseRailDepartures(row.weekday,description+"の平日ダイヤ"),
    holiday:parseRailDepartures(row.holiday,description+"の土休日ダイヤ"),
   });
@@ -2510,16 +2512,22 @@ function parseImportedTimetables(text){
  }
  return {source:data.source.trim(),validFrom:data.validFrom,validThrough:data.validThrough,byStation};
 }
+const sharedRailTimetables=new Map();
+for(const dataset of [window.SHINMAI_MEITETSU_4STATIONS,window.SHINMAI_JR_TOKAIDO_TIMETABLE]){
+ if(!dataset)continue;
+ try{for(const [id,records] of parseImportedTimetables(JSON.stringify(dataset)).byStation){sharedRailTimetables.set(id,[...(sharedRailTimetables.get(id)||[]),...records]);}}catch(error){console.warn("Shared rail timetable failed",error);}
+}
 function stationTimetables(id){
  const official=subwayTimetables.get(id);if(official)return official;
  const date=timetableClock().date;
  const imported=importedTimetables&&date>=importedTimetables.validFrom&&date<=importedTimetables.validThrough?importedTimetables.byStation.get(id)||[]:[];
- const local=lockyRecords(id);return [...imported.filter(r=>!local.some(x=>x.line===r.line&&x.direction===r.direction)),...local];
+ const local=lockyRecords(id);const overrides=[...local,...imported.filter(r=>!local.some(x=>x.line===r.line&&x.direction===r.direction))];
+ const shared=(sharedRailTimetables.get(id)||[]).filter(r=>date>=r.validFrom&&date<=r.validThrough&&!overrides.some(x=>x.line===r.line&&x.direction===r.direction));return [...overrides,...shared];
 }
 function timetableUnavailable(id,date,records){
  if(!timetableStations.has(id))return "時刻表の対象駅を選択してください";
  if(!records.length)return "ダイヤ未収録";
- if(records[0].imported&&(date<importedTimetables.validFrom||date>importedTimetables.validThrough)){
+ if(records.every(r=>r.imported&&(date<r.validFrom||date>r.validThrough))){
   return "ダイヤの有効期間外";
  }
  return "";
@@ -2604,7 +2612,7 @@ function renderTimetable(){
  }
  $('ttMeta').textContent=`運行日 ${clock.date}（日本時間） / ${kind==='weekday'?'平日':kind==='holiday'?'土休日':'ダイヤ選択が必要'}${selected==='auto'?'':'・手動指定'}`;
  $('ttRevision').textContent=r.imported
-  ?`出典 ${importedTimetables.source} / ${importedTimetables.validFrom}〜${importedTimetables.validThrough}`
+  ?`出典 ${r.source} / ${r.validFrom}〜${r.validThrough}`
   :`${r.revision}改正の公開データ / 現行・臨時ダイヤは公式で確認`;
  $('ttNotes').textContent=r.notes||"時刻表上の予定時刻。遅延・運休は未反映";
  if(!kind){result.textContent='年末年始・祝日データ対象外の年は、公式時刻表でダイヤを確認して平日／土休日を選んでください。';return;}
