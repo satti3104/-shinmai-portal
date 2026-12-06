@@ -1188,7 +1188,7 @@ body,.app,dialog,button,input,select,textarea{font-family:var(--rpg-font)!import
 <dialog id="ttDialog" aria-labelledby="ttTitle">
 <div class="tt-header"><h2 id="ttTitle">駅の時刻表</h2><button class="btn" id="ttClose">閉じる</button></div>
 <div class="tt-filter">
- <div><label for="ttOperator">事業者</label><select id="ttOperator"><option value="">全事業者</option><option value="subway">地下鉄</option><option value="jr">JR東海</option><option value="meitetsu">名鉄</option></select></div>
+ <div><label for="ttOperator">事業者</label><select id="ttOperator"><option value="">全事業者</option><option value="subway">地下鉄</option><option value="jr">JR東海</option><option value="meitetsu">名鉄</option><option value="meitetsubus">名鉄バス</option></select></div>
  <div><label for="ttStationSearch">駅名検索</label><input id="ttStationSearch" class="url" type="search" autocomplete="off" placeholder="例：金山"></div>
 </div>
 <label for="ttStation">駅</label><select id="ttStation"></select><div class="tt-step"><button class="btn" id="ttStationPrev">前の駅</button><strong id="ttStationLabel">駅</strong><button class="btn" id="ttStationNext">次の駅</button></div>
@@ -1208,6 +1208,7 @@ body,.app,dialog,button,input,select,textarea{font-family:var(--rpg-font)!import
 <script src="./aichi-stations.js"></script>
 <script src="./meitetsu-4stations-20260314.js"></script>
 <script src="./jr-tokaido-timetable.js"></script>
+<script src="./meitetsu-bus-okazaki-timetable.js"></script>
 <script>
 (()=>{
 "use strict";
@@ -2426,6 +2427,7 @@ const railOperators={
  subway:{label:"地下鉄",url:"https://www.kotsu.city.nagoya.jp/yomiage/subwaydia/"},
  jr:{label:"JR東海",url:"https://railway.jr-central.co.jp/time-schedule/search/"},
  meitetsu:{label:"名鉄",url:"https://www.meitetsu.co.jp/train/"},
+ meitetsubus:{label:"名鉄バス",url:"https://www.meitetsu-bus.co.jp/rosen/"},
 };
 const railStationData=typeof AICHI_RAIL_STATIONS==="undefined"?[]:AICHI_RAIL_STATIONS;
 const timetableStations=new Map();
@@ -2441,6 +2443,10 @@ for(const record of TT_DATA){
  const records=subwayTimetables.get(id)||[];
  records.push(record);
  subwayTimetables.set(id,records);
+}
+for(const row of window.SHINMAI_MEITETSU_BUS_OKAZAKI?.schedules||[]){
+ if(typeof row.stopId!=="string"||!row.stopId.startsWith("meitetsubus:")||typeof row.stopName!=="string"||!row.stopName.trim())continue;
+ timetableStations.set(row.stopId,{id:row.stopId,operator:"meitetsubus",name:row.stopName,lines:[row.line],sourceUrls:row.sourceUrls||[]});
 }
 const sortedTimetableStations=[...timetableStations.values()].sort(
  (a,b)=>a.name.localeCompare(b.name,"ja")||a.operator.localeCompare(b.operator)
@@ -2492,9 +2498,9 @@ function parseImportedTimetables(text){
  const byStation=new Map();
  const directions=new Set();
  for(const [index,row] of data.schedules.entries()){
-  const station=timetableStations.get(row?.stationId);
+  const station=timetableStations.get(data.mode==="bus"?row?.stopId:row?.stationId);
   const description="時刻表 "+(index+1)+"件目";
-  if(!station||station.operator==="subway")throw new Error(description+"のJR東海・名鉄の駅IDを確認してください。");
+  if(!station||station.operator==="subway"||(data.mode==="bus")!==(station.operator==="meitetsubus"))throw new Error(description+"のJR東海・名鉄の駅IDを確認してください。");
   if(typeof row.line!=="string"||!row.line.trim()||typeof row.direction!=="string"||!row.direction.trim()){
    throw new Error(description+"に路線と方面を指定してください。");
   }
@@ -2505,6 +2511,7 @@ function parseImportedTimetables(text){
   const records=byStation.get(station.id)||[];
   records.push({
    line,direction,imported:true,source:data.source.trim(),validFrom:data.validFrom,validThrough:data.validThrough,
+ notes:row.coverage||undefined,
    weekday:parseRailDepartures(row.weekday,description+"の平日ダイヤ"),
    holiday:parseRailDepartures(row.holiday,description+"の土休日ダイヤ"),
   });
@@ -2513,7 +2520,7 @@ function parseImportedTimetables(text){
  return {source:data.source.trim(),validFrom:data.validFrom,validThrough:data.validThrough,byStation};
 }
 const sharedRailTimetables=new Map();
-for(const dataset of [window.SHINMAI_MEITETSU_4STATIONS,window.SHINMAI_JR_TOKAIDO_TIMETABLE]){
+for(const dataset of [window.SHINMAI_MEITETSU_4STATIONS,window.SHINMAI_JR_TOKAIDO_TIMETABLE,window.SHINMAI_MEITETSU_BUS_OKAZAKI]){
  if(!dataset)continue;
  try{for(const [id,records] of parseImportedTimetables(JSON.stringify(dataset)).byStation){sharedRailTimetables.set(id,[...(sharedRailTimetables.get(id)||[]),...records]);}}catch(error){console.warn("Shared rail timetable failed",error);}
 }
