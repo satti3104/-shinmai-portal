@@ -627,7 +627,7 @@ dialog,.station-panel{scrollbar-color:#79838b var(--surface)}
     <div id="nearTrainNext">次発時刻を確認中</div><button class="btn" id="nearTrainTimetable" hidden>この駅の時刻表</button><button class="btn" id="nearTrainReload">発車予定を更新</button><small>時刻表上の予定時刻。遅延・運休は未反映</small></div>
    <div id="stationList" tabindex="0" role="region" aria-label="周辺の駅一覧" hidden></div>
   </div>
-  <div class="station-actions"><button class="btn" id="stationScan">駅検索</button><button class="btn" id="busScan" type="button" aria-pressed="false">バス検索</button><button class="btn" id="stationOffline">駅・バス停</button><button class="btn" id="timetableBtn">時刻表</button></div>
+  <div class="station-actions"><button class="btn" id="stationScan">駅検索</button><button class="btn" id="busScan" type="button" aria-pressed="false">バス検索</button><button class="btn" id="stationOffline">駅・バス停</button><button class="btn" id="timetableBtn">時刻表</button><button class="btn" id="sharedBusOpen">市バス</button><button class="btn" id="myOpen">マイ時刻表</button><div id="myNearby"></div></div>
   <div class="rail-disclaimer">予定時刻・遅延や運休は未反映</div>
  </div>
 </section>
@@ -2212,6 +2212,7 @@ function hudApplyTrackedPosition(p){
  const moved=!hudLastStationCoords||stationDistance(current,hudLastStationCoords)>180;
  const elapsed=Date.now()-hudLastStationAt;
  pos=p;
+ window.dispatchEvent(new CustomEvent("auraPosition",{detail:p}));
  updateHUDMapPosition(p);
  $("state").textContent="GPS AUTO";
  $("coords").textContent="LAT "+current.lat.toFixed(4)+" / LON "+current.lon.toFixed(4);
@@ -2267,7 +2268,7 @@ refreshHUDOnOpen();
 })();
 </script>
 
-</body>
+<dialog id="busPage" class="active"><button class="btn" id="sharedBusClose">閉じる</button><div class="weekly-heading"><h2 class="sectiontitle">バス・発車案内（名古屋・岡崎）</h2><button class="btn" id="busRefresh">現在地更新</button></div><div id="busStatus" role="status" aria-live="polite">市バスデータ未取得</div><div class="busTools"><label>停留所検索 <input id="busSearch" type="search" placeholder="例：栄、高岳" /></label><button class="btn" id="busImport">公式GTFS ZIPを読み込む</button><input id="busFile" type="file" accept=".zip" hidden><a class="btn" href="https://data.bodik.jp/dataset/231002_7109030000_bus-gtfs-jp" target="_blank" rel="noopener">名古屋公式データ</a><a class="btn" href="https://data.bodik.jp/dataset/232025_gtfs" target="_blank" rel="noopener">岡崎公式データ</a></div><div id="busStops"></div><small>名古屋市交通局・岡崎市 GTFS-JP（CC BY 4.0）を加工。予定時刻のみ。遅延・運休未反映。</small></dialog><dialog id="myDialog" aria-labelledby="myTitle"><div class="myHeader"><h2 id="myTitle">マイ時刻表データベース</h2><button class="btn" id="myClose">閉じる</button></div><p>利用可能な公式時刻表をコピーして登録。端末内保存。</p><div class="myForm"><label>交通機関<select id="myType"><option value="bus">バス</option><option value="rail">鉄道</option></select></label><label>駅・停留所名<input id="myName"></label><label>路線・系統<input id="myLine"></label><label>方面・行先<input id="myDir"></label><label>緯度<input id="myLat" type="number" step="any"></label><label>経度<input id="myLon" type="number" step="any"></label><label>適用開始日<input id="myFrom" type="date"></label><label>適用終了日<input id="myTo" type="date"></label><label>出典URL・名称<input id="mySource"></label><button class="btn" id="myGPS">現在地を座標に入力</button></div><p>例：07:05 07:25 または 7時 05 25。平日・土曜・日祝を別々に入力。空欄は未登録。</p><div class="myForm myTimes"><label>平日<textarea id="myWeek" rows="6"></textarea></label><label>土曜<textarea id="mySat" rows="6"></textarea></label><label>日曜・祝日<textarea id="mySun" rows="6"></textarea></label></div><label><input type="checkbox" id="myPermission"> 利用条件とダイヤの有効期間を確認済み</label><div class="myHeader"><button class="btn" id="mySave">登録・更新</button><button class="btn" id="myNew">新規入力</button><button class="btn" id="myExport">JSONバックアップ</button><button class="btn" id="myImport">JSON一括登録</button><input id="myImportFile" type="file" accept=".json,application/json" hidden></div><p id="myStatus" role="status"></p><h3>公式時刻表参照先</h3><p id="myRegistryStatus">台帳読込中</p><div id="mySources"></div><h3>登録済み時刻表</h3><div id="myList"></div></dialog><div hidden><span id="busHomeSummary"></span><div id="busHomeDepartures"></div><button id="busHomeNextPage"></button></div><style>#myDialog,#busPage{max-height:85vh;overflow:auto;width:min(95vw,640px)}.myForm{display:grid;gap:6px}.myForm label{display:grid;gap:3px}.myForm input,.myForm textarea,.myForm select{width:100%;box-sizing:border-box}.myHeader,.busTools{display:flex;flex-wrap:wrap;gap:6px}.myTransitCard,.busStop{padding:8px;border-bottom:1px solid currentColor}.myTransitCard small,.busStop small{display:block}.busDep{display:flex;justify-content:space-between;gap:8px}.bus-departure-label{display:grid}</style><script>document.getElementById("sharedBusOpen").onclick=()=>{document.getElementById("busPage").showModal();window.dispatchEvent(new Event("auraBusOpen"));};document.getElementById("sharedBusClose").onclick=()=>document.getElementById("busPage").close();</script><script type="module" src="./aura-bus.js?v=210"></script><script src="./aura-my-transit.js?v=170"></script></body>
 </html>
 
 
